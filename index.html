@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="es" data-mode="focus">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="KRONOS ─ Temporizador Pomodoro de precision inspirado en relojeria industrial suiza con ciclos de enfoque, descansos y soporte offline PWA">
+    <title>KRONOS ─ Temporizador Pomodoro de Precision</title>
+
+     <!-- Tipografías: DM Sans (geométrica suiza) + Space Mono (dígitos técnicos) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+
+ <!-- PWA desde cero: manifiesto, color de barra del sistema e ícono iOS -->
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#ecebe6">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <meta name="apple-mobile-web-app-title" content="KRONOS">
+
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <div class="instrument-shell">
+
+    <!-- 1. CABECERA DEL INSTRUMENTO -->
+     <header class="top-bar">
+        <div class="brand-block">
+            <span class="brand-dot" aria-hidden="true">
+            </span>
+            <div>
+                <h1 class="brand-name">KRONOS</h1>
+                <p class="brand-model">MODELO P-05 // CRONOMETRO DE ENFOQUE</p>
+            </div>
+        </div>
+
+        <div class="utility-controls">
+            <button
+                type="button"
+                id= "btn-sound"
+                class="icon-btn"
+                aria-pressed="true"
+                aria-label="Desactivar alerta sonora"
+                title="Sonido activado"
+                >
+                <span id="sound-icon" aria-hidden="true">&#x1F50A;</span>
+            </button> 
+            
+            <button
+                type="button"
+                id= "btn-theme"
+                class="icon-btn"
+                aria-label="Cambiar a modo grafito oscuro"
+                title="Cambiar tema visual"
+                >
+           <span id="theme-icon" aria-hidden="true">&#x1F319;</span>                
+            </button>
+        </div>
+     </header>
+
+     <!-- 2. CUERPO PRINCIPAL DEL CRONÓMETRO -->
+      <main class="timer-console">
+
+        <!-- Selector de Modos -->
+         <nav class="mode-selector" role="tablist" aria-label="Modos del Temporizador Pomodoro">
+            <button
+                type="button"
+                id="tab-focus"
+                class="mode-tab is-active"
+                role="tab"
+                aria-selected="true"
+                data-mode="focus"
+            >
+            Enfoque <span class="tab-min">25m</span>
+            </button>
+
+            <button
+                type="button"
+                id="tab-short"
+                class="mode-tab"
+                role  ="tab"
+                aria-selected="false"
+                data-mode="shortBreak"
+            >
+            Descanso <span class="tab-min">5m</span>
+            </button>
+
+            <button
+          type="button"
+          id="tab-long"
+          class="mode-tab"
+          role="tab"
+          aria-selected="false"
+          data-mode="longBreak"
+        >
+          Pausa Larga <span class="tab-min">15m</span>
+        </button>
+      </nav>
+
+      <!-- Esfera Circular SVG de Precisión -->
+       <section class="dial-stage" aria-labelledby="mode-label">
+        <div class="dial-wrapper">
+            <!--
+            Centro: (130, 130) | Radio del anillo: 114 
+            Circunferencia exacta: 2 * PI * 114 ≈ 716.283 -->
+
+            <svg class="dial-svg" viewBox="0 0 260 260" aria-hidden="true">
+            <circle class="dial-ticks" cx="130" cy="130" r="124"></circle>
+            <circle class="dial-track" cx="130" cy="130" r="114"></circle>
+
+            <circle
+                id="progress-ring"
+              class="dial-progress"
+              cx="130"
+              cy="130"
+              r="114"
+            ></circle>
+          </svg>
+
+          <!-- Lectura central sobre la esfera -->
+          <div class="dial-readout">
+            <span id="mode-label" class="mode-badge">SESIÓN DE ENFOQUE</span>
+            <time id="time-display" class="time-digits" datetime="PT25M0S">25:00</time>
+            <span id="timer-status" class="status-caption" aria-live="polite">LISTO PARA INICIAR</span>
+          </div>
+        </div>
+
+        <!-- Indicador de los 4 bloques antes de la Pausa Larga -->
+        <div class="cycle-dots" id="cycle-dots" aria-label="Progreso del ciclo de 4 sesiones">
+          <span class="dot is-current" data-step="1" aria-hidden="true"></span>
+          <span class="dot" data-step="2" aria-hidden="true"></span>
+          <span class="dot" data-step="3" aria-hidden="true"></span>
+          <span class="dot" data-step="4" aria-hidden="true"></span>
+          <span id="cycle-text" class="cycle-label">Ciclo 1 de 4</span>
+        </div>
+      </section>
+
+      <!-- Controles Mecánicos -->
+      <section class="controls-bar" aria-label="Controles del cronómetro">
+        <button
+          type="button"
+          id="btn-reset"
+          class="btn-secondary"
+          aria-label="Reiniciar temporizador actual"
+          title="Reiniciar (Tecla R)"
+        >
+          Reiniciar
+        </button>
+
+        <button
+          type="button"
+          id="btn-toggle"
+          class="btn-primary"
+          aria-label="Iniciar temporizador"
+          title="Iniciar o Pausar (Espacio)"
+        >
+          Iniciar
+        </button>
+
+        <button
+          type="button"
+          id="btn-skip"
+          class="btn-secondary"
+          aria-label="Saltar a la siguiente etapa"
+          title="Siguiente bloque"
+        >
+          Saltar
+        </button>
+      </section>
+
+      <!-- Panel de Telemetría de la Sesión -->
+      <section class="session-metrics" aria-label="Resumen de productividad de hoy">
+        <div class="metric-box">
+          <span class="metric-label">Sesiones Completadas</span>
+          <span id="completed-count" class="metric-value" aria-live="polite">0</span>
+        </div>
+
+        <div class="metric-box">
+          <span class="metric-label">Minutos Enfocados</span>
+          <span id="focus-minutes" class="metric-value" aria-live="polite">0 min</span>
+        </div>
+      </section>
+
+    </main>
+
+     <!-- 3. PIE TÉCNICO Y ATAJOS DE TECLADO -->
+    <footer class="console-footer">
+      <p class="shortcuts-hint">
+        <kbd>Espacio</kbd> Iniciar / Pausar &nbsp;·&nbsp; <kbd>R</kbd> Reiniciar
+      </p>
+      <p class="credits">
+        <small>KRONOS P-05 // Proyecto 05 de Ingeniería Frontend — Cesar Leyba Martinez</small>
+      </p>
+    </footer>
+
+  </div>
+
+  <script type="module" src="script.js"></script>
+</body>
+</html>

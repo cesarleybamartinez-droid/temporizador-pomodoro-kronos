@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <rect width="64" height="64" rx="14" fill="#161719"/>
+  <!-- Aro exterior de la esfera -->
+  <circle cx="32" cy="34" r="20" fill="none" stroke="#3f4247" stroke-width="3"/>
+  <!-- Arco de progreso en rojo precisión -->
+  <circle cx="32" cy="34" r="20" fill="none" stroke="#dc2626" stroke-width="3"
+          stroke-dasharray="90 126" stroke-linecap="round" transform="rotate(-90 32 34)"/>
+  <!-- Corona superior del cronómetro -->
+  <rect x="27" y="7" width="10" height="4" rx="2" fill="#e5e5e0"/>
+  <!-- Manecilla central -->
+  <line x1="32" y1="34" x2="32" y2="21" stroke="#f5f5f2" stroke-width="2.5" stroke-linecap="round"/>
+  <circle cx="32" cy="34" r="3" fill="#dc2626"/>
+</svg>

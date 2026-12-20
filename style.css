@@ -1,0 +1,594 @@
+/* ==========================================================================
+   KRONOS P-05 — SISTEMA DE DISEÑO DE RELOJERÍA INDUSTRIAL SUIZA
+   Inspirado en Dieter Rams / Braun: claridad funcional, geometría precisa,
+   superficies mate y controles táctiles sin adornos innecesarios.
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   1. DESIGN TOKENS (Modo Claro Aluminio + Modos de Ciclo Pomodoro)
+   -------------------------------------------------------------------------- */
+
+:root {
+    /* Superficies de Aluminio Anodizado Claro */
+    --bg-app: #e4e3dc;
+    --bg-chassis: #f5f4ef;
+    --bg-recess: #e5e3db;
+    --bg-elevated: #ffffff;
+    --border-hairline: #ccc9b3;
+    --border-strong: #a8a497;
+    
+    /* Tintas y Textos */
+    --text-primary: #141517;
+    --text-secondary: #37393f;
+    --text-muted: #52555c;
+
+    /* Acento por defecto: Modo enfoque (Rojo precision) */
+    --accent: #b91c1c;
+    --accent-btn: #b91c1c;
+    --accent-hover: #991b1b;
+    --accent-soft: rgba(104, 91, 91, 0.11);
+
+    /* Sombras de Instrumento Fisico */
+    --shadow-chassis:
+    0 24px 48px -18px rgba(20, 21, 23, 0.16),
+    0 4px 12px -2px rgba(20, 21, 23, 0.06),
+    inset 0 1px 0 rgba(255, 255, 255, 0.85);
+  --shadow-btn: 0 2px 0 rgba(20, 21, 23, 0.14);
+  --shadow-recess: inset 0 2px 4px rgba(20, 21, 23, 0.06);
+
+  /* Tipografia */
+    --font-sans: 'DM Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-mono: 'Space Mono', ui-monospace, SFMono-Regular, Consolas, monospace;
+
+  /* Geometria */
+  --radius-chassis: 24px;
+  --radius-md: 12px;
+  --radius-sm: 8px;
+  --radius-pill: 999px;
+
+  /* Circunferencia exacta del anillo SVG (2 * PI * 114) */
+    --ring-circumference: 716.283;
+}
+  /* Acento Dinamico: Descanso Corto (Verde Esmeralda) */
+[data-mode="shortBreak"] {
+    --accent: #065f46;
+    --accent-btn: #047857;
+    --accent-hover: #065f46;
+    --accent-soft: rgba(5,150,105,0.12);
+  }
+
+  /* Acento Dinamico: Pausa Larga (Azul Acero) */
+[data-mode="longBreak"] {
+    --accent: #2563eb;
+    --accent-btn: #1d4ed8;
+    --accent-hover: #1e40af;
+    --accent-soft: rgba(37, 99, 235, 0.12);
+  }
+
+/* --------------------------------------------------------------------------
+   2. MODO OSCURO: GRAFITO MATE INDUSTRIAL
+   -------------------------------------------------------------------------- */
+[data-theme="dark"] {
+    --bg-app: #101113;
+    --bg-chassis: #191b1f;
+    --bg-recess: #121316;
+    --bg-elevated: #23262c;
+    --border-hairline: #2e323a;
+    --border-strong: #434854;
+
+    --text-primary: #f4f4f6;
+    --text-secondary: #d4d7de;
+    --text-muted: #9ea4b0;
+
+    --shadow-chassis:
+    0 28px 60px -16px rgba(0, 0, 0, 0.72),
+    0 4px 14px rgba(0, 0, 0, 0.45),
+    inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  --shadow-btn: 0 2px 0 rgba(0, 0, 0, 0.45);
+  --shadow-recess: inset 0 2px 6px rgba(0, 0, 0, 0.45);
+}
+
+[data-theme="dark"][data-mode="focus"] {
+    --accent: #f87171;
+    --accent-btn: #dc2626;
+    --accent-hover: #b91c1c;
+    --accent-soft: rgba(248, 113, 113, 0.15);
+}
+
+[data-theme="dark"][data-mode="shortBreak"] {
+    --accent: #34d399;
+    --accent-btn: #047857;
+    --accent-hover: #065f46;
+    --accent-soft: rgba(52, 211, 153, 0.15);
+}
+
+[data-theme="dark"][data-mode="longBreak"] {
+    --accent: #60a5fa;
+    --accent-btn: #1d4ed8;
+    --accent-hover: #1e40af;
+    --accent-soft: rgba(96, 165, 250, 0.15);
+}
+
+/* --------------------------------------------------------------------------
+   3. RESET Y LIENZO PRINCIPAL
+   -------------------------------------------------------------------------- */
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: var(--font-sans);
+    background-color: var(--bg-app);
+    color: var(--text-primary);
+    min-height: 100vh;
+    padding: 1.5rem 1rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+    transition: background-color 0.25s ease, color 0.25s ease;
+}
+
+/* Carcasa del Instrumento */
+.instrument-shell {
+    width: 100%;
+    max-width: 520px;
+    background-color: var(--bg-chassis);
+    border: 1px solid var(--border-hairline);
+    border-radius: var(--radius-chassis);
+    box-shadow: var(--shadow-chassis);
+    padding: 1.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+    transition: background-color 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+/* --------------------------------------------------------------------------
+   4. CABECERA DEL INSTRUMENTO (TOP BAR)
+   -------------------------------------------------------------------------- */
+.top-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid var(--border-hairline);
+}
+.brand-block {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    min-width: 0;
+}
+
+/* Piloto LED de estado del modo actual */
+.brand-dot {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background-color: var(--accent);
+    box-shadow: 0 0 0 4px var(--accent-soft);
+    flex-shrink: 0;
+    transition: background-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.brand-name {
+    font-size: 1.15rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    line-height: 1.1;
+}
+
+.brand-model {
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    letter-spacing: 0.06em;
+    color: var(--text-muted);
+    margin-top: 0.15rem;
+}
+
+.utility-controls {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    flex-shrink: 0;
+}
+
+.icon-btn {
+    width: 2.4rem;
+    height: 2.4rem;
+    border-radius: 50%;
+    border: 1px solid var(--border-hairline);
+    background-color: var(--bg-elevated);
+    color: var(--text-primary);
+    font-size: 1.05rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    box-shadow: var(--shadow-btn);
+    transition: transform 0.15s ease, border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.icon-btn:hover {
+    border-color: var(--accent);
+}
+
+.icon-btn:active {
+    transform: translateY(1px);
+    box-shadow: none;
+}
+
+.icon-btn[aria-pressed="false"] {
+    opacity: 0.6;
+}
+
+.icon-btn:focus-visible,
+.mode-tab:focus-visible,
+.btn-primary:focus-visible,
+.btn-secondary:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* --------------------------------------------------------------------------
+   5. SELECTOR DE MODOS (TABS EMPOTRADOS)
+   -------------------------------------------------------------------------- */
+.timer-console {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+}
+
+.mode-selector {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.35rem;
+    padding: 0.35rem;
+    background-color: var(--bg-recess);
+    border: 1px solid var(--border-hairline);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-recess);
+}
+
+.mode-tab {
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--text-muted);
+    font-family: var(--font-sans);
+    font-size: 0.84rem;
+    font-weight: 600;
+    padding: 0.6rem 0.4rem;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.1rem;
+    transition:background-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+.mode-tab .tab-min {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    font-weight: 400;
+}
+
+.mode-tab:hover:not(.is-active) {
+    color: var(--text-primary);
+}
+
+.mode-tab.is-active {
+    background-color: var(--bg-elevated);
+    color: var(--text-primary);
+    border-color: var(--border-hairline);
+    box-shadow: 0 2px 6px rgba(20, 21, 23, 0.08);
+}
+
+.mode-tab.is-active .tab-min {
+    color: var(--accent);
+    font-weight: 700;
+    opacity: 1;
+}
+
+/* --------------------------------------------------------------------------
+   6. ESFERA CIRCULAR SVG DE PRECISIÓN
+   -------------------------------------------------------------------------- */
+   .dial-stage {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1.15rem;
+}
+
+.dial-wrapper {
+    position: relative;
+    width: min(100%, 280px);
+    aspect-ratio: 1 / 1;
+    display: grid;
+    place-items: center;
+}
+
+.dial-svg {
+    width: 100%;
+    height: 100%;
+    /* Rotamos -90° para que el progreso comience exactamente a las 1punt */
+    transform: rotate(-90deg);
+    overflow: visible;
+}
+
+/* 60 marcas de relojero alrededor del bisel exterior (2 * PI * 124 ≈ 779.11) */
+.dial-ticks {
+    fill: none;
+    stroke: var(--border-strong);
+    stroke-width: 2;
+    stroke-dasharray: 2 10.985;
+    opacity: 0.55;
+}
+
+/* Pista circular de fondo */
+.dial-track {
+    fill: var(--bg-elevated);
+    stroke: var(--bg-recess);
+    stroke-width: 10;
+    transition: fill 0.25s ease, stroke 0.25s ease;
+}
+
+/* Anillo de progreso controlado por stroke-dashoffset */
+.dial-progress {
+    fill: none;
+    stroke: var(--accent);
+    stroke-width: 10;
+    stroke-linecap: round;
+    stroke-dasharray: var(--ring-circumference);
+    stroke-dashoffset: 0;
+    transition: stroke-dashoffset 0.35s linear, stroke 0.25s ease;
+}
+
+/* Lectura central superpuesta sobre el SVG */
+.dial-readout {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 1.5rem;
+    pointer-events: none;
+}
+
+.mode-badge {
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.1rem;
+    color: var(--accent);
+    background-color: var(--accent-soft);
+    padding: 0.25rem 0.65rem;
+    border-radius: 0.5rem;
+    margin-bottom: 0.5rem;
+    transition: color 0.25s ease, background-color 0.25s ease;
+}
+
+.time-digits {
+    font-family: var(--font-mono);
+    font-size: clamp(2.75rem, 11vw, 3.7rem);
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: -0.04em;
+    color:  var(--text-primary);
+      /* Clave en relojes digitales: todos los números ocupan el mismo ancho exacto */
+      font-variant-numeric: tabular-nums;
+}
+
+.status-caption {
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    letter-spacing: 0.08em;
+    color: var(--text-muted);
+    margin-top: 0.65rem;
+    text-transform: uppercase;
+}
+
+/* Indicador de 4 Ciclos */
+.cycle-dots {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.cycle-dots .dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background-color: var(--bg-recess);
+  border: 1.5px solid var(--border-strong);
+  transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+}
+
+.cycle-dots .dot.is-current {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+.cycle-dots .dot.is-completed {
+    background-color: var(--accent);
+    border-color: var(--accent);
+}
+
+.cycle-label {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    margin-left: 0.35rem;
+}
+
+/* --------------------------------------------------------------------------
+   7. CONTROLES MECÁNICOS DE ACCIÓN
+   -------------------------------------------------------------------------- */
+.controls-bar {
+    display: grid;
+    grid-template-columns: 1fr 1.5fr 1fr;
+    gap: 0.65rem;
+    align-items: center;
+}
+
+.btn-primary, .btn-secondary {
+    font-family: var(--font-sans);
+    font-weight: 700;
+    border-radius: var(--radius-md);
+    cursor: pointer;
+    transition: transform 0.12s ease, background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.15s ease;
+}
+
+.btn-primary {
+    padding: 0.95rem 1.25rem;
+    font-size: 1rem;
+    letter-spacing: 0.03em;
+    background-color: var(--accent-btn);
+    color: #ffffff;
+    border:  1px solid var(--accent-hover);
+    box-shadow: 0 4px 0 var(--accent-hover);
+}
+
+.btn-primary:hover {
+    background-color: var(--accent-hover);
+}
+
+.btn-primary:active {
+    transform: translateY(3px);
+    box-shadow: 0 1px 0 var(--accent-hover);
+}
+
+.btn-secondary {
+    padding: 0.85rem 0.75rem;
+    font-size: 0.88rem;
+    background-color: var(--bg-elevated);
+    color: var(--text-primary);
+    border: 1px solid var(--border-hairline);
+    box-shadow: var(--shadow-btn);
+}
+
+.btn-secondary:hover {
+    border-color: var(--border-strong);
+    background-color: var(--bg-recess);
+}
+
+.btn-secondary:active {
+    transform: translateY(2px);
+    box-shadow: none;
+}
+
+/* --------------------------------------------------------------------------
+   8. TELEMETRÍA DE SESIÓN
+   -------------------------------------------------------------------------- */
+.session-metrics {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.75rem;
+}
+
+.metric-box {
+    background-color: var(--bg-recess);
+    border: 1px solid var(--border-hairline);
+    border-radius: var(--radius-md);
+    padding: 0.9rem 1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    min-width: 0;
+}
+
+.metric-label {
+    font-size: 0.74rem;
+    font-weight: 600;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+
+.metric-value {
+    font-family: var(--font-mono);
+    font-size: 1.35rem;
+    font-weight: 700;
+    color: var(--text-primary);
+    font-variant-numeric: tabular-nums;
+}
+
+/* --------------------------------------------------------------------------
+   9. PIE TÉCNICO Y ATAJOS DE TECLADO
+   -------------------------------------------------------------------------- */
+.console-footer {
+    padding-top: 1rem;
+    border-top: 1px solid var(--border-hairline);
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.shortcuts-hint {
+    font-size: 0.78rem;
+    color: var(--text-muted);
+}
+
+kbd {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    font-weight: 700;
+    padding: 0.15rem 0.45rem;
+    background-color: var(--bg-elevated);
+    border: 1px solid var(--border-strong);
+    border-bottom-width: 2px;
+    border-radius: 5px;
+    color: var(--text-primary);
+}
+
+.credits small {
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    color: var(--text-muted);
+}
+
+/* --------------------------------------------------------------------------
+   10. RESPONSIVE PARA PANTALLAS COMPACTAS
+   -------------------------------------------------------------------------- */
+@media (max-width: 440px) {
+    body {
+        padding: 0.75rem 0.65rem;
+    }
+
+    .controls-bar {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .instrument-shell {
+        padding: 1.15rem;
+        border-radius: 18px;
+        gap: 1.25rem;
+    }
+
+    .brand-model {
+        font-size: 0.62rem;
+    }
+
+    .btn-primary {
+        grid-column: 1 / -1;
+        order: -1;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        transition-duration: 0.01ms !important;
+    }
+}

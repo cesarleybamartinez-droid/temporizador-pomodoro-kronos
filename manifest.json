@@ -1,0 +1,33 @@
+{
+  "name": "KRONOS — Temporizador Pomodoro de Precisión",
+  "short_name": "KRONOS",
+  "description": "Temporizador Pomodoro de precisión con ciclos de enfoque, descansos y alerta sonora. Funciona 100% sin conexión.",
+  "lang": "es",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#161719",
+  "theme_color": "#e4e3dc",
+  "categories": ["productivity", "utilities"],
+  "icons": [
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
