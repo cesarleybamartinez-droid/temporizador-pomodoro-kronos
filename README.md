@@ -1,5 +1,7 @@
 # KRONOS P-05 — Temporizador Pomodoro de Precisión (PWA Offline)
 
+Link de la App: https://cesarleybamartinez-droid.github.io/temporizador-pomodoro-kronos/
+
 ![Lighthouse](https://img.shields.io/badge/Lighthouse-100%2F100%2F100%2F100-brightgreen)
 ![Vitest](https://img.shields.io/badge/Vitest-12%2F12%20passed-success)
 ![Playwright E2E](https://img.shields.io/badge/Playwright_E2E-8%2F8%20passed-blue)
